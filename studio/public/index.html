@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>手写报告工作台</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Cpath d='M18 43c8-2 14-7 22-21m-8 0c6 4 10 8 14 15' fill='none' stroke='white' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="boot" id="boot">
+      <div class="boot-mark">写</div>
+      <p>正在读取配置…</p>
+    </div>
+
+    <div class="app" id="app" hidden>
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark">写</div>
+          <div>
+            <div class="brand-name">手写报告工作台</div>
+            <div class="brand-sub">学习通课件 · DeepSeek 报告正文 · Inko 手写</div>
+          </div>
+        </div>
+        <div class="top-status" id="topStatus" aria-label="配置状态"></div>
+      </header>
+
+      <nav class="steps" id="stepper" aria-label="工作步骤">
+        <button class="step" type="button" data-tab="setup">
+          <span class="step-num">1</span>
+          <span class="step-label"><strong>首次设置</strong><small>Cookie / API</small></span>
+        </button>
+        <button class="step" type="button" data-tab="fonts">
+          <span class="step-num">2</span>
+          <span class="step-label"><strong>手写字迹</strong><small>选择报告风格</small></span>
+        </button>
+        <button class="step" type="button" data-tab="download">
+          <span class="step-num">3</span>
+          <span class="step-label"><strong>下载课件</strong><small>粘贴章节链接</small></span>
+        </button>
+        <button class="step" type="button" data-tab="report">
+          <span class="step-num">4</span>
+          <span class="step-label"><strong>生成报告</strong><small>AI 正文 + 手写</small></span>
+        </button>
+      </nav>
+
+      <main class="main">
+        <!-- 1. Setup -->
+        <section class="view" id="view-setup" data-view="setup" hidden>
+          <div class="page-intro">
+            <div>
+              <h1>第一次使用，先完成这三项设置</h1>
+              <p>设置会保存在本机。之后每次使用，只需粘贴学习通链接、选择字迹并生成报告。</p>
+            </div>
+            <div class="intro-note">建议约 3 分钟</div>
+          </div>
+
+          <div class="credential-list">
+            <article class="card credential" id="cookieCard">
+              <div class="credential-head">
+                <div class="credential-icon">学</div>
+                <div class="credential-title">
+                  <h2>学习通登录 Cookie</h2>
+                  <p>读取章节里的 PPT / PPTX / PDF 课件</p>
+                </div>
+                <span class="badge neutral" id="cookieStatus">未配置</span>
+              </div>
+              <p class="credential-desc" id="cookieDesc">用于下载目标章节的课件文件。</p>
+              <details id="cookieDetails" class="guide-details" open>
+                <summary>怎么获取 Cookie / 更换登录</summary>
+                <div class="guide-body">
+                  <ol class="guide-list">
+                    <li>在 Chrome 里登录学习通，打开任意课程章节页面。</li>
+                    <li>按 <kbd>F12</kbd> 打开开发者工具，切到「网络（Network）」，刷新页面。</li>
+                    <li>点击任意一条 <code>*.chaoxing.com</code> 请求，在「标头（Headers）」的请求标头中找到 <code>Cookie</code>，复制整行。</li>
+                    <li>也可以右键该请求 →「复制」→「复制为 cURL」，把整段粘贴到下方。</li>
+                  </ol>
+                  <div class="field">
+                    <label for="cookieInput">粘贴 Cookie 或 cURL</label>
+                    <textarea id="cookieInput" spellcheck="false" rows="4" placeholder="Cookie: _uid=...; _d=...; 或粘贴整段复制为 cURL 的文本"></textarea>
+                  </div>
+                  <div class="field-actions">
+                    <button class="btn primary" type="button" id="cookieSave">验证并保存</button>
+                    <a class="btn ghost" href="https://i.chaoxing.com" target="_blank" rel="noreferrer">打开学习通</a>
+                  </div>
+                  <p class="fine-print">Cookie 是登录凭证，只保存在本机 <code>.chaoxing/</code> 下，不会显示在页面源码里。</p>
+                </div>
+              </details>
+            </article>
+
+            <article class="card credential" id="inkoCard">
+              <div class="credential-head">
+                <div class="credential-icon">字</div>
+                <div class="credential-title">
+                  <h2>Inko API key</h2>
+                  <p>把手写正文生成到记录纸上</p>
+                </div>
+                <span class="badge neutral" id="inkoStatus">未配置</span>
+              </div>
+              <p class="credential-desc" id="inkoDesc">用于选择字迹、生成手写页。</p>
+              <details id="inkoDetails" class="guide-details" open>
+                <summary>获取 Inko API key / 更换 key</summary>
+                <div class="guide-body">
+                  <ol class="guide-list">
+                    <li>打开 <a href="https://inkotype.com" target="_blank" rel="noreferrer">inkotype.com</a> 并登录。</li>
+                    <li>进入「账户 → API key」，创建一个新的 key。</li>
+                    <li>把 key 粘贴到下方并保存。建议给这个工具单独建 key，并设置每日限额。</li>
+                  </ol>
+                  <div class="field">
+                    <label for="inkoInput">Inko API key</label>
+                    <input id="inkoInput" type="password" autocomplete="off" placeholder="粘贴 API key" />
+                  </div>
+                  <div class="field-actions">
+                    <button class="btn primary" type="button" id="inkoSave">验证并保存</button>
+                    <a class="btn ghost" href="https://inkotype.com" target="_blank" rel="noreferrer">打开 Inko</a>
+                  </div>
+                  <p class="fine-print">Inko API key 只保存在本机 <code>.inko/key</code>，不会回显到页面。</p>
+                </div>
+              </details>
+            </article>
+
+            <article class="card credential" id="deepseekCard">
+              <div class="credential-head">
+                <div class="credential-icon">AI</div>
+                <div class="credential-title">
+                  <h2>DeepSeek 视觉凭证</h2>
+                  <p>读取课件与手写数据，生成报告正文</p>
+                </div>
+                <span class="badge neutral" id="deepseekStatus">未配置</span>
+              </div>
+              <p class="credential-desc" id="deepseekDesc">用于生成实验报告正文。</p>
+              <details id="deepseekDetails" class="guide-details">
+                <summary>更换 DeepSeek API key</summary>
+                <div class="guide-body">
+                  <ol class="guide-list">
+                    <li>默认情况下，这个页面会自动复用当前 DSH 配置里的 DeepSeek 凭证，并且只要它支持视觉模型，就会自动使用带图片输入的模型。</li>
+                    <li>如果自动检测不到，或者想换一个 key，可以在 <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noreferrer">DeepSeek API 平台</a>创建 key 后粘贴到这里。</li>
+                  </ol>
+                  <div class="field">
+                    <label for="deepseekInput">自定义 DeepSeek API key（可选）</label>
+                    <input id="deepseekInput" type="password" autocomplete="off" placeholder="留空并保存可恢复默认凭证" />
+                  </div>
+                  <div class="field-actions">
+                    <button class="btn primary" type="button" id="deepseekSave">保存 key</button>
+                    <button class="btn ghost" type="button" id="deepseekRestore">恢复默认</button>
+                  </div>
+                  <p class="fine-print">默认凭证来源：当前 DSH 的 <code>DEEPSEEK_API_KEY</code>；页面只读取本机配置，不会把 key 发送到浏览器。</p>
+                </div>
+              </details>
+            </article>
+          </div>
+
+          <div class="setup-footer card">
+            <div>
+              <h2 id="setupFooterTitle">设置检查</h2>
+              <p id="setupFooterText">完成后即可开始下载课件。</p>
+            </div>
+            <button class="btn primary" type="button" id="setupNext">下一步：选择字迹</button>
+          </div>
+        </section>
+
+        <!-- 2. Fonts -->
+        <section class="view" id="view-fonts" data-view="fonts" hidden>
+          <div class="page-intro">
+            <div>
+              <h1>选择报告手写字迹</h1>
+              <p>字迹来自 Inko 字迹库。含公式的报告使用 Logic 1 字迹；纯文字报告可以使用 Lyric 1 或你的专属字迹。</p>
+            </div>
+            <button class="btn ghost" type="button" id="fontRefresh">刷新字迹库</button>
+          </div>
+
+          <div class="font-current card" id="fontCurrent"></div>
+
+          <div class="font-toolbar">
+            <div class="segmented" id="fontTabs" role="tablist" aria-label="字迹类型">
+              <button type="button" class="segmented-btn" data-model="logic-1">含公式 · Logic 1</button>
+              <button type="button" class="segmented-btn" data-model="lyric-1">纯文字 · Lyric 1</button>
+            </div>
+            <div class="search-box">
+              <input type="search" id="fontSearch" placeholder="按编号搜索，如 374" aria-label="搜索字迹编号" />
+            </div>
+          </div>
+
+          <div class="font-meta" id="fontMeta"></div>
+          <div class="font-grid" id="fontGrid"></div>
+          <div class="empty-state" id="fontEmpty" hidden>没有找到匹配的字迹。</div>
+
+          <div class="card personal-font">
+            <div>
+              <h2>想用自己的字迹？</h2>
+              <p>在 Inko 网站的字迹库 / 专属字迹入口录入你的手写字样并训练。每个账号有 1 个免费席位、2 次训练机会；训练完成后回到这里点「刷新字迹库」，专属字迹会出现在 Lyric 1 列表中。</p>
+              <p class="fine-print">专属字迹目前只支持 Lyric 1（纯文字）；含公式的报告仍建议使用 Logic 1 字迹。</p>
+            </div>
+            <a class="btn ghost" href="https://inkotype.com" target="_blank" rel="noreferrer">去 Inko 字迹库</a>
+          </div>
+        </section>
+
+        <!-- 3. Download -->
+        <section class="view" id="view-download" data-view="download" hidden>
+          <div class="page-intro">
+            <div>
+              <h1>下载学习通课件</h1>
+              <p>粘贴一节或多节课程的章节链接，读取其中的 PPT / PPTX / PDF，勾选需要的文件后下载到 <code>example/</code>。</p>
+            </div>
+            <div class="intro-note">先选文件，再下载</div>
+          </div>
+
+          <article class="card">
+            <div class="field">
+              <label for="chapterUrls">学习通章节链接（每行一个）</label>
+              <textarea id="chapterUrls" rows="4" spellcheck="false" placeholder="https://mooc1.chaoxing.com/mycourse/studentstudy?chapterId=...&courseId=...&clazzid=..."></textarea>
+            </div>
+            <div class="field-actions">
+              <button class="btn primary" type="button" id="inspectBtn">读取章节文档</button>
+              <span class="field-hint" id="inspectHint">支持一次粘贴多个章节链接。</span>
+            </div>
+          </article>
+
+          <div id="inspectWrap" hidden>
+            <div class="download-toolbar card">
+              <div>
+                <strong id="selectedCount">已选 0 个文件</strong>
+                <span class="toolbar-hint">默认勾选课程 PPT 和 PDF，可自行调整。</span>
+              </div>
+              <div class="toolbar-actions">
+                <button class="btn tiny ghost" type="button" data-select="ppt">只选 PPT/PPTX</button>
+                <button class="btn tiny ghost" type="button" data-select="pdf">只选 PDF</button>
+                <button class="btn tiny ghost" type="button" data-select="all">全选</button>
+                <button class="btn tiny ghost" type="button" data-select="none">清空</button>
+              </div>
+            </div>
+            <div class="inspect-results" id="inspectResults"></div>
+            <div class="download-footer card">
+              <div id="downloadStatus" class="download-status">选择文件后点击下载。</div>
+              <div class="field-actions">
+                <button class="btn primary" type="button" id="downloadBtn">下载所选文件</button>
+                <button class="btn ghost" type="button" id="downloadNext" hidden>下一步：生成报告</button>
+              </div>
+            </div>
+            <div id="downloadResult" class="download-result"></div>
+          </div>
+        </section>
+
+        <!-- 4. Report -->
+        <section class="view" id="view-report" data-view="report" hidden>
+          <div class="page-intro">
+            <div>
+              <h1>生成手写实验报告</h1>
+              <p>选择课件和手写数据图，DeepSeek 会自动生成报告正文，再用已选字迹交给 Inko 手写。</p>
+            </div>
+            <div class="intro-note">一键生成</div>
+          </div>
+
+          <div class="report-grid">
+            <article class="card report-form">
+              <div class="field">
+                <label for="sourceSelect">课件文件（PDF / PPTX）</label>
+                <div class="inline-field">
+                  <select id="sourceSelect"></select>
+                  <button class="btn tiny ghost" type="button" id="refreshFiles">刷新</button>
+                </div>
+                <p class="field-hint" id="sourceHint">从下载结果中选择一节实验课件；PPTX 会读取逐页文字和内嵌图片。</p>
+              </div>
+
+              <div class="field">
+                <label for="dataImageInput">手写实验数据图（可多张）</label>
+                <input id="dataImageInput" type="file" accept="image/*" multiple />
+                <p class="field-hint">按顺序上传；页面会自动压缩。生成时会读取图中的实测数据。</p>
+                <div class="image-previews" id="dataImagePreviews"></div>
+              </div>
+
+              <div class="report-actions">
+                <button class="btn primary large" type="button" id="reportStartBtn">生成手写报告</button>
+                <span class="field-hint">生成会自动调用 DeepSeek 与 Inko。</span>
+              </div>
+
+              <div class="progress-panel" id="reportProgress" hidden>
+                <div class="progress-head">
+                  <span id="reportStage">准备中</span>
+                  <span id="reportPercent">0%</span>
+                </div>
+                <div class="progress-track"><div class="progress-bar" id="reportProgressBar"></div></div>
+                <p class="progress-message" id="reportMessage"></p>
+              </div>
+
+              <div class="report-result" id="reportResult" hidden>
+                <div class="result-head">
+                  <div>
+                    <h2>手写报告已生成</h2>
+                    <p id="reportResultMeta"></p>
+                  </div>
+                  <a class="btn primary" id="reportPdfLink" href="#" target="_blank" rel="noreferrer">打开 PDF</a>
+                </div>
+                <div class="report-pages" id="reportPages"></div>
+                <details class="draft-details" id="reportDraftDetails">
+                  <summary>查看 AI 生成的正文</summary>
+                  <pre id="reportDraft"></pre>
+                </details>
+              </div>
+
+              <div class="report-error" id="reportError" hidden></div>
+            </article>
+
+            <aside class="card report-aside">
+              <h2>使用的记录纸</h2>
+              <div class="template-preview">
+                <img src="/api/template/image" alt="海南大学学生实验记录纸" />
+              </div>
+              <p>已校准海南大学学生实验记录纸；题头填写栏保持空白，正文只写入正文框内。</p>
+              <div class="aside-divider"></div>
+              <h2>当前手写字迹</h2>
+              <div class="font-chip" id="reportFont"></div>
+              <p class="fine-print" id="reportFontNote"></p>
+              <div class="aside-divider"></div>
+              <p class="fine-print">手写页会保留 Inko 的 AI 生成标识。报告生成在后台进行，期间可以继续浏览其他页面。</p>
+            </aside>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="/app.js"></script>
+  </body>
+</html>

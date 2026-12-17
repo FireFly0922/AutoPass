@@ -1,0 +1,74 @@
+{
+  "experiment": "集成运算电路",
+  "sources": {
+    "data_image": "report/inputs/raw_data_experiment05.jpg",
+    "blank_form": "report/inputs/blank_record_sheet.jpg",
+    "lecture": "report/inputs/lecture_05.pdf",
+    "notes": "report/inputs/notes_05.pdf"
+  },
+  "notes": "按第一张手写图逐项转录；题头字段不填写。原始记录未注明交流/直流、相位和波形；课件的反相/同相比例电路测试条件为 f=100Hz、Ui=0.5V 正弦交流信号。",
+  "units": "V",
+  "circuits": [
+    {
+      "key": "inverting",
+      "title": "反相比例运算电路",
+      "Rf_kohm": 100,
+      "R1_kohm": 10,
+      "Ui": 0.5,
+      "Uo": 5.16,
+      "Av_measured": -10.32,
+      "Av_theory": -10.0,
+      "formula": "Av=-Rf/R1"
+    },
+    {
+      "key": "inverting_adder",
+      "title": "反相加法运算电路",
+      "Rf_kohm": 100,
+      "R1_kohm": 10,
+      "R2_kohm": 10,
+      "formula": "Uo=-(Rf/R1*Ui1+Rf/R2*Ui2)",
+      "columns": [
+        { "n": 1, "Ui1": 0.05, "Ui2": 0.03, "Uo": 0.888 },
+        { "n": 2, "Ui1": 0.04, "Ui2": 0.06, "Uo": 1.07 },
+        { "n": 3, "Ui1": 0.08, "Ui2": 0.02, "Uo": 1.09 },
+        { "n": 4, "Ui1": 0.10, "Ui2": 0.05, "Uo": 0.664 },
+        { "n": 5, "Ui1": 0.07, "Ui2": 0.07, "Uo": 1.49 }
+      ],
+      "data_note": "原始记录中第4列 Ui1=0.10、Ui2=0.05、Uo=0.664；该组按公式计算的理论幅值约为1.50V，偏差异常，按用户要求以手写记录为准，不修改原始数值。"
+    },
+    {
+      "key": "non_inverting",
+      "title": "同相比例运算电路",
+      "Rf_kohm": 100,
+      "R1_kohm": 10,
+      "Ui": 0.5,
+      "Uo": 5.56,
+      "Av_measured": 11.12,
+      "Av_theory": 11.0,
+      "formula": "Av=1+Rf/R1"
+    },
+    {
+      "key": "difference",
+      "title": "差放电路（减法器）",
+      "Rf_kohm": 100,
+      "R1_kohm": 10,
+      "R_other_kohm": 100,
+      "formula": "Uo=Rf/R1*(Ui2-Ui1)",
+      "columns": [
+        { "n": 1, "Ui1": 0.20, "Ui2": 0.30, "Uo": 1.05 },
+        { "n": 2, "Ui1": 0.15, "Ui2": 0.30, "Uo": 1.54 },
+        { "n": 3, "Ui1": 0.30, "Ui2": 0.20, "Uo": -1.05 },
+        { "n": 4, "Ui1": 0.10, "Ui2": 0.25, "Uo": 1.54 },
+        { "n": 5, "Ui1": 0.25, "Ui2": 0.10, "Uo": -1.55 }
+      ]
+    }
+  ],
+  "integrator": {
+    "key": "integrator",
+    "title": "积分运算电路",
+    "measured": false,
+    "formula": "uo(t)=-(1/(R1*C))*integral(ui dt)+uC(0)",
+    "note": "课件中的学习内容；第一张手写记录中没有积分电路的测量数据，因此只写原理，不编造数据。"
+  },
+  "header_policy": "所有题头填写栏保持空白；不抄写教师签名、成绩。"
+}

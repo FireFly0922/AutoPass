@@ -1,0 +1,16 @@
+{
+  "name": "chaoxing-ppt-downloader",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Download Chaoxing/Xuexitong course chapter documents (PPT/PPTX/PDF) with a logged-in session.",
+  "scripts": {
+    "download": "node chaoxing-download.js",
+    "login": "node chaoxing-login.js",
+    "studio": "node studio/server.js",
+    "studio:open": "node studio/server.js --open",
+    "test": "node test/parse.test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
